@@ -24,3 +24,5 @@ impl std::fmt::Display for Error {
         std::write!(f, "{}", self.message)
     }
 }
+
+impl std::error::Error for Error {}
