@@ -102,7 +102,7 @@ async fn it_get_by_konami_id() {
     let client = ygo_api::Client::builder().build().expect("Failed to create client");
 
     let request = ygo_api::card_info::Request::builder()
-        .konami_id(16386)
+        .konami_id(12786)
         .build();
 
     let res = client.get(request).await.expect("Failed to perform get");
@@ -111,11 +111,16 @@ async fn it_get_by_konami_id() {
 
     let card = &res.data[0];
 
-    assert_eq!(card.id, 84815190);
-    assert_eq!(card.name, "Baronne de Fleur");
-    assert_eq!(card.card_type, "Synchro Monster");
-    assert_eq!(card.frame_type, "synchro");
-    assert_eq!(card.ygoprodeck_url, "https://ygoprodeck.com/card/baronne-de-fleur-12210");
+    assert_eq!(card.id, 85115440);
+    assert_eq!(card.name, "Zoodiac Broadbull");
+    assert_eq!(card.card_type, "XYZ Monster");
+    assert_eq!(card.frame_type, "xyz");
+    assert_eq!(card.ygoprodeck_url, "https://ygoprodeck.com/card/zoodiac-broadbull-8349");
+    assert_eq!(card.race, Some("Beast-Warrior".to_owned()));
+    assert_eq!(card.atk, Some(-1));
+    assert_eq!(card.def, Some(-1));
+    assert_eq!(card.level, Some(4));
+    assert_eq!(card.attribute, Some("EARTH".to_owned()));
     
     assert!(card.card_images.len() > 0);
 

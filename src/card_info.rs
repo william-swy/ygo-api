@@ -35,7 +35,7 @@ pub struct Response {
 #[derive(Debug, Deserialize)]
 pub struct Card {
     // All Cards
-    pub id: u32,
+    pub id: i32,
     pub name: String,
     #[serde(rename = "type")]
     pub card_type: String,
@@ -45,19 +45,19 @@ pub struct Card {
     pub ygoprodeck_url: String,
 
     // Monster Cards only
-    pub atk: Option<u32>,
-    pub def: Option<u32>,
-    pub level: Option<u32>,
+    pub atk: Option<i32>, // can be -1 for ? atk/def
+    pub def: Option<i32>,
+    pub level: Option<i32>,
     pub attribute: Option<String>,
 
     // Monster or Spell or Trap
     pub race: Option<String>,
 
     // Pendulum only
-    pub scale: Option<u32>,
+    pub scale: Option<i32>,
 
     // // Link Only
-    pub linkval: Option<u32>,
+    pub linkval: Option<i32>,
     pub linkmarkers: Option<Vec<String>>,
 
     pub card_images: Vec<CardImage>,
@@ -68,7 +68,7 @@ pub struct Card {
 
 #[derive(Debug, Deserialize)]
 pub struct CardImage {
-    pub id: u32,
+    pub id: i32,
     pub image_url: String,
     pub image_url_small: String,
     pub image_url_cropped: String,
