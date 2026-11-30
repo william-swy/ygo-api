@@ -1,0 +1,185 @@
+// https://ygoprodeck.com/api-guide/
+// See "Get Card Information" section
+
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Default, Serialize)]
+pub struct Request {
+    name: Option<String>,
+    fname: Option<String>,
+    id: Option<u32>,
+    konami_id: Option<u32>,
+    #[serde(serialize_with = "bool_to_yes_no", skip_serializing_if = "std::ops::Not::not")]
+    misc: bool,
+}
+
+#[derive(Default)]
+pub struct RequestBuilder {
+    name: Option<String>,
+    fname: Option<String>,
+    id: Option<u32>,
+    konami_id: Option<u32>,
+    misc: bool,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct Response {
+    pub data: Vec<Card>
+}
+
+// Adding missing fields later
+//  - card prices
+//  - banlist info
+// Also think of better way to define this as a strict type
+// without the option
+#[derive(Debug, Deserialize)]
+pub struct Card {
+    // All Cards
+    pub id: u32,
+    pub name: String,
+    #[serde(rename = "type")]
+    pub card_type: String,
+    #[serde(rename = "frameType")]
+    pub frame_type: String,
+    pub desc: String,
+    pub ygoprodeck_url: String,
+
+    // Monster Cards only
+    pub atk: Option<u32>,
+    pub def: Option<u32>,
+    pub level: Option<u32>,
+    pub attribute: Option<String>,
+
+    // Monster or Spell or Trap
+    pub race: Option<String>,
+
+    // Pendulum only
+    pub scale: Option<u32>,
+
+    // // Link Only
+    pub linkval: Option<u32>,
+    pub linkmarkers: Option<Vec<String>>,
+
+    pub card_images: Vec<CardImage>,
+
+    #[serde(default, deserialize_with = "deserialize_first_element_option")]
+    pub misc_info: Option<MiscInfo>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct CardImage {
+    pub id: u32,
+    pub image_url: String,
+    pub image_url_small: String,
+    pub image_url_cropped: String,
+}
+
+// Missing
+//  - beta_name
+//  - views
+//  - viewsweek
+//  - upvotes
+//  - downvotes
+//  - formats
+//  - tcg date
+//  - ocg date
+//  - md_rarity
+//  - genesys_points
+//  - genesys_ocg_points
+#[derive(Debug, Deserialize)]
+pub struct MiscInfo {
+    pub treated_as: Option<String>,
+    pub konami_id: Option<u32>,
+    #[serde(deserialize_with = "bool_from_int")]
+    pub has_effect: bool, // actual response has 1 as yes, 0 as no
+}
+
+impl crate::Client {
+    pub async fn get(&self, request: Request) -> Result<Response, crate::error::Error> {
+        self.http
+            .get(self.get_card_info_url.clone())
+            .query(&request)
+            .send()
+            .await?
+            .error_for_status()?
+            .json::<Response>()
+            .await
+            .map_err(crate::error::Error::from)
+    }
+}
+
+impl RequestBuilder {
+    pub fn build(self) -> Request {
+        Request { 
+            name: self.name, 
+            fname: self.fname, 
+            id: self.id, 
+            konami_id: self.konami_id, 
+            misc: self.misc, 
+        }
+    }
+
+    pub fn name<V>(mut self, value: V) -> Self
+    where V: Into<String>
+    {
+        self.name = Some(value.into());
+        self
+    }
+
+    pub fn fname<V>(mut self, value: V) -> Self 
+    where V: Into<String>
+    {
+        self.fname = Some(value.into());
+        self
+    }
+
+    pub fn id(mut self, value: u32) -> Self {
+        self.id = Some(value);
+        self
+    }
+
+    pub fn konami_id(mut self, value: u32) -> Self {
+        self.konami_id = Some(value);
+        self
+    }
+
+    pub fn misc(mut self, value: bool) -> Self {
+        self.misc = value;
+        self
+    }
+}
+
+impl Request {
+    pub fn builder() -> RequestBuilder {
+        RequestBuilder::default()
+    }
+}
+
+fn bool_from_int<'de, D>(deserializer: D) -> Result<bool, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    match u8::deserialize(deserializer)? {
+        0 => Ok(false),
+        1 => Ok(true),
+        value => Err(serde::de::Error::custom(format!(
+            "expected 0 or 1, got {value}"
+        ))),
+    }
+}
+
+fn deserialize_first_element_option<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::Deserialize<'de>,
+{
+    let opt: Option<[T; 1]> = Option::deserialize::<>(deserializer)?;
+    Ok(opt.map(|[item]| item))
+}
+
+fn bool_to_yes_no<S>(val: &bool, serializer: S) -> Result<S::Ok, S::Error>
+where 
+    S: serde::Serializer,
+{
+    serializer.serialize_str(if *val {"yes"} else {"no"})
+}
