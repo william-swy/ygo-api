@@ -9,7 +9,10 @@ pub struct Request {
     fname: Option<String>,
     id: Option<u32>,
     konami_id: Option<u32>,
-    #[serde(serialize_with = "bool_to_yes_no", skip_serializing_if = "std::ops::Not::not")]
+    #[serde(
+        serialize_with = "bool_to_yes_no",
+        skip_serializing_if = "std::ops::Not::not"
+    )]
     misc: bool,
 }
 
@@ -24,7 +27,7 @@ pub struct RequestBuilder {
 
 #[derive(Debug, Deserialize)]
 pub struct Response {
-    pub data: Vec<Card>
+    pub data: Vec<Card>,
 }
 
 // Adding missing fields later
@@ -106,28 +109,44 @@ impl crate::Client {
             .await
             .map_err(crate::error::Error::from)
     }
+
+    pub async fn get_image(
+        &self,
+        card_image: &CardImage,
+    ) -> Result<bytes::Bytes, crate::error::Error> {
+        self.http
+            .get(&card_image.image_url_small)
+            .send()
+            .await?
+            .error_for_status()?
+            .bytes()
+            .await
+            .map_err(crate::error::Error::from)
+    }
 }
 
 impl RequestBuilder {
     pub fn build(self) -> Request {
-        Request { 
-            name: self.name, 
-            fname: self.fname, 
-            id: self.id, 
-            konami_id: self.konami_id, 
-            misc: self.misc, 
+        Request {
+            name: self.name,
+            fname: self.fname,
+            id: self.id,
+            konami_id: self.konami_id,
+            misc: self.misc,
         }
     }
 
     pub fn name<V>(mut self, value: V) -> Self
-    where V: Into<String>
+    where
+        V: Into<String>,
     {
         self.name = Some(value.into());
         self
     }
 
-    pub fn fname<V>(mut self, value: V) -> Self 
-    where V: Into<String>
+    pub fn fname<V>(mut self, value: V) -> Self
+    where
+        V: Into<String>,
     {
         self.fname = Some(value.into());
         self
@@ -173,13 +192,13 @@ where
     D: serde::Deserializer<'de>,
     T: serde::Deserialize<'de>,
 {
-    let opt: Option<[T; 1]> = Option::deserialize::<>(deserializer)?;
+    let opt: Option<[T; 1]> = Option::deserialize(deserializer)?;
     Ok(opt.map(|[item]| item))
 }
 
 fn bool_to_yes_no<S>(val: &bool, serializer: S) -> Result<S::Ok, S::Error>
-where 
+where
     S: serde::Serializer,
 {
-    serializer.serialize_str(if *val {"yes"} else {"no"})
+    serializer.serialize_str(if *val { "yes" } else { "no" })
 }
