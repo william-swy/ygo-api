@@ -1,3 +1,4 @@
+#[derive(Debug)]
 pub struct Client {
     pub(crate) http: reqwest::Client,
     pub(crate) get_card_info_url: reqwest::Url,
