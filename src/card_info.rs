@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Default, Serialize)]
+#[derive(Debug, Default, Serialize, Clone)]
 pub struct Request {
     name: Option<String>,
     fname: Option<String>,
@@ -16,7 +16,7 @@ pub struct Request {
     misc: bool,
 }
 
-#[derive(Default)]
+#[derive(Debug, Default)]
 pub struct RequestBuilder {
     name: Option<String>,
     fname: Option<String>,
@@ -25,7 +25,7 @@ pub struct RequestBuilder {
     misc: bool,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 pub struct Response {
     pub data: Vec<Card>,
 }
@@ -35,7 +35,7 @@ pub struct Response {
 //  - banlist info
 // Also think of better way to define this as a strict type
 // without the option
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 pub struct Card {
     // All Cards
     pub id: i32,
@@ -69,7 +69,7 @@ pub struct Card {
     pub misc_info: Option<MiscInfo>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 pub struct CardImage {
     pub id: i32,
     pub image_url: String,
@@ -89,7 +89,7 @@ pub struct CardImage {
 //  - md_rarity
 //  - genesys_points
 //  - genesys_ocg_points
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 pub struct MiscInfo {
     pub treated_as: Option<String>,
     pub konami_id: Option<u32>,
