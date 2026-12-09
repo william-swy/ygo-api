@@ -28,6 +28,11 @@ async fn it_get_by_name_single() {
     );
 
     assert!(card.card_images.len() > 0);
+    for img in &card.card_images {
+        assert!(!img.url.is_empty());
+        assert!(!img.url_small.is_empty());
+        assert!(!img.url_cropped.is_empty());
+    }
 
     assert!(card.misc_info.is_none());
 }
@@ -180,12 +185,19 @@ async fn it_get_card_image_success() {
         .expect("Failed to create client");
 
     let res = client
-        .get_image(&ygo_api::card_info::CardImage {
-            id: 44001993,
-            image_url: String::from("https://images.ygoprodeck.com/images/cards/44001993.jpg"),
-            image_url_small: String::from("https://images.ygoprodeck.com/images/cards_small/44001993.jpg"),
-            image_url_cropped: String::from("https://images.ygoprodeck.com/images/cards_cropped/44001993.jpg"),
-        })
+        .get_image(
+            &ygo_api::card_info::CardImage {
+                id: 44001993,
+                url: String::from("https://images.ygoprodeck.com/images/cards/44001993.jpg"),
+                url_small: String::from(
+                    "https://images.ygoprodeck.com/images/cards_small/44001993.jpg",
+                ),
+                url_cropped: String::from(
+                    "https://images.ygoprodeck.com/images/cards_cropped/44001993.jpg",
+                ),
+            },
+            ygo_api::card_info::ImageType::Default,
+        )
         .await
         .expect("Failed to get card image");
     assert!(res.len() > 0);

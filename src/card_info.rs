@@ -72,9 +72,12 @@ pub struct Card {
 #[derive(Debug, Deserialize, Clone)]
 pub struct CardImage {
     pub id: i32,
-    pub image_url: String,
-    pub image_url_small: String,
-    pub image_url_cropped: String,
+    #[serde(rename = "image_url")]
+    pub url: String,
+    #[serde(rename = "image_url_small")]
+    pub url_small: String,
+    #[serde(rename = "image_url_cropped")]
+    pub url_cropped: String,
 }
 
 // Missing
@@ -97,6 +100,13 @@ pub struct MiscInfo {
     pub has_effect: bool, // actual response has 1 as yes, 0 as no
 }
 
+#[derive(Debug, Clone)]
+pub enum ImageType {
+    Default,
+    Small,
+    Cropped,
+}
+
 impl crate::Client {
     pub async fn get(&self, request: Request) -> Result<Response, crate::error::Error> {
         self.http
@@ -113,9 +123,14 @@ impl crate::Client {
     pub async fn get_image(
         &self,
         card_image: &CardImage,
+        img_type: ImageType,
     ) -> Result<bytes::Bytes, crate::error::Error> {
         self.http
-            .get(&card_image.image_url_small)
+            .get(match img_type {
+                ImageType::Default => &card_image.url,
+                ImageType::Small => &card_image.url_small,
+                ImageType::Cropped => &card_image.url_cropped,
+            })
             .send()
             .await?
             .error_for_status()?
