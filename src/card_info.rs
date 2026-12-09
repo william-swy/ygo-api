@@ -1,5 +1,7 @@
 // https://ygoprodeck.com/api-guide/
 // See "Get Card Information" section
+// note num=<val>&offset=<val> parameters 
+// can be specified in the request for pagination
 
 use serde::{Deserialize, Serialize};
 
@@ -108,7 +110,7 @@ pub enum ImageType {
 }
 
 impl crate::Client {
-    pub async fn get(&self, request: Request) -> Result<Response, crate::error::Error> {
+    pub async fn get(&self, request: Request) -> Result<Response, crate::Error> {
         self.http
             .get(self.get_card_info_url.clone())
             .query(&request)
@@ -117,14 +119,14 @@ impl crate::Client {
             .error_for_status()?
             .json::<Response>()
             .await
-            .map_err(crate::error::Error::from)
+            .map_err(crate::Error::from)
     }
 
     pub async fn get_image(
         &self,
         card_image: &CardImage,
         img_type: ImageType,
-    ) -> Result<bytes::Bytes, crate::error::Error> {
+    ) -> Result<bytes::Bytes, crate::Error> {
         self.http
             .get(match img_type {
                 ImageType::Default => &card_image.url,
@@ -136,7 +138,7 @@ impl crate::Client {
             .error_for_status()?
             .bytes()
             .await
-            .map_err(crate::error::Error::from)
+            .map_err(crate::Error::from)
     }
 }
 

@@ -202,3 +202,17 @@ async fn it_get_card_image_success() {
         .expect("Failed to get card image");
     assert!(res.len() > 0);
 }
+
+#[tokio::test]
+async fn it_get_all_cards() {
+    let client = ygo_api::Client::builder()
+        .build()
+        .expect("Failed to create client");
+
+    let request = ygo_api::card_info::Request::builder()
+        .build();
+
+    let res = client.get(request).await.expect("Failed to perform get");
+
+    assert!(res.data.len() > 10000);
+}
