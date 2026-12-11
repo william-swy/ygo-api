@@ -16,7 +16,7 @@ async fn it_get_by_name_single() {
 
     assert_eq!(card.id, 46986414);
     assert_eq!(card.name, "Dark Magician");
-    assert_eq!(card.card_type, ygo_api::card_info::Type::NormalMonster);
+    assert_eq!(card.card_type, "Normal Monster");
     assert_eq!(card.frame_type, "normal");
     assert_eq!(
         card.desc,
@@ -54,17 +54,17 @@ async fn it_get_by_name_multiple() {
     assert!(res.data.iter().any(|card| {
         card.id == 5318639
             && card.name == "Mystical Space Typhoon"
-            && card.card_type == ygo_api::card_info::Type::SpellCard
+            && card.card_type == "Spell Card"
             && card.frame_type == "spell"
-            && card.race == Some(ygo_api::card_info::Race::QuickPlay)
+            && card.race == Some("Quick-Play".to_owned())
     }));
 
     assert!(res.data.iter().any(|card| {
         card.id == 31603289
             && card.name == "Cupsy★Yummy Way"
-            && card.card_type == ygo_api::card_info::Type::SynchroTunerMonster
+            && card.card_type == "Synchro Tuner Monster"
             && card.frame_type == "synchro"
-            && card.race == Some(ygo_api::card_info::Race::Beast)
+            && card.race == Some("Beast".to_owned())
     }));
 }
 
@@ -99,7 +99,7 @@ async fn it_get_by_id() {
 
     assert_eq!(card.id, 41999284);
     assert_eq!(card.name, "Linkuriboh");
-    assert_eq!(card.card_type, ygo_api::card_info::Type::LinkMonster);
+    assert_eq!(card.card_type, "Link Monster");
     assert_eq!(card.frame_type, "link");
     assert_eq!(
         card.ygoprodeck_url,
@@ -129,17 +129,17 @@ async fn it_get_by_konami_id() {
 
     assert_eq!(card.id, 85115440);
     assert_eq!(card.name, "Zoodiac Broadbull");
-    assert_eq!(card.card_type, ygo_api::card_info::Type::XYZMonster);
+    assert_eq!(card.card_type, "XYZ Monster");
     assert_eq!(card.frame_type, "xyz");
     assert_eq!(
         card.ygoprodeck_url,
         "https://ygoprodeck.com/card/zoodiac-broadbull-8349"
     );
-    assert_eq!(card.race, Some(ygo_api::card_info::Race::BeastWarrior));
+    assert_eq!(card.race, Some("Beast-Warrior".to_owned()));
     assert_eq!(card.atk, Some(-1));
     assert_eq!(card.def, Some(-1));
     assert_eq!(card.level, Some(4));
-    assert_eq!(card.attribute, Some(ygo_api::card_info::Attribute::EARTH));
+    assert_eq!(card.attribute, Some("EARTH".to_owned()));
 
     assert!(card.card_images.len() > 0);
 
@@ -165,9 +165,9 @@ async fn it_get_misc_yes_shows_additional_info() {
 
     assert_eq!(card.id, 30241314);
     assert_eq!(card.name, "Macro Cosmos");
-    assert_eq!(card.card_type, ygo_api::card_info::Type::TrapCard);
+    assert_eq!(card.card_type, "Trap Card");
     assert_eq!(card.frame_type, "trap");
-    assert_eq!(card.race, Some(ygo_api::card_info::Race::Continuous));
+    assert_eq!(card.race, Some("Continuous".to_owned()));
 
     assert!(card.card_images.len() > 0);
 

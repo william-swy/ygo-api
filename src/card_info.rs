@@ -43,7 +43,7 @@ pub struct Card {
     pub id: i32,
     pub name: String,
     #[serde(rename = "type")]
-    pub card_type: Type,
+    pub card_type: String,
     #[serde(rename = "frameType")]
     pub frame_type: String,
     pub desc: String,
@@ -53,10 +53,10 @@ pub struct Card {
     pub atk: Option<i32>, // can be -1 for ? atk/def
     pub def: Option<i32>,
     pub level: Option<i32>,
-    pub attribute: Option<Attribute>,
+    pub attribute: Option<String>,
 
     // Monster or Spell or Trap
-    pub race: Option<Race>,
+    pub race: Option<String>,
 
     // Pendulum only
     pub scale: Option<i32>,
@@ -107,125 +107,6 @@ pub enum ImageType {
     Default,
     Small,
     Cropped,
-}
-
-#[derive(Debug, Deserialize, Clone, PartialEq)]
-pub enum Type {
-    #[serde(rename = "Effect Monster")]
-    EffectMonster,
-    #[serde(rename = "Flip Effect Monster")]
-    FlipEffectMonster,
-    #[serde(rename = "Flip Tuner Effect Monster")]
-    FlipTunerEffectMonster,
-    #[serde(rename = "Gemini Monster")]
-    GeminiMonster,
-    #[serde(rename = "Normal Monster")]
-    NormalMonster,
-    #[serde(rename = "Normal Tuner Monster")]
-    NormalTunerMonster,
-    #[serde(rename = "Pendulum Effect Monster")]
-    PendulumEffectMonster,
-    #[serde(rename = "Pendulum Effect Ritual Monster")]
-    PendulumEffectRitualMonster,
-    #[serde(rename = "Pendulum Flip Effect Monster")]
-    PendulumFlipEffectMonster,
-    #[serde(rename = "Pendulum Normal Monster")]
-    PendulumNormalMonster,
-    #[serde(rename = "Pendulum Tuner Effect Monster")]
-    PendulumTunerEffectMonster,
-    #[serde(rename = "Ritual Effect Monster")]
-    RitualEffectMonster,
-    #[serde(rename = "Ritual Monster")]
-    RitualMonster,
-    #[serde(rename = "Spell Card")]
-    SpellCard,
-    #[serde(rename = "Spirit Monster")]
-    SpiritMonster,
-    #[serde(rename = "Toon Monster")]
-    ToonMonster,
-    #[serde(rename = "Trap Card")]
-    TrapCard,
-    #[serde(rename = "Tuner Monster")]
-    TunerMonster,
-    #[serde(rename = "Union Effect Monster")]
-    UnionEffectMonster,
-    #[serde(rename = "Fusion Monster")]
-    FusionMonster,
-    #[serde(rename = "Link Monster")]
-    LinkMonster,
-    #[serde(rename = "Pendulum Effect Fusion Monster")]
-    PendulumEffectFusionMonster,
-    #[serde(rename = "Synchro Monster")]
-    SynchroMonster,
-    #[serde(rename = "Synchro Pendulum Effect Monster")]
-    SynchroPendulumEffectMonster,
-    #[serde(rename = "Synchro Tuner Monster")]
-    SynchroTunerMonster,
-    #[serde(rename = "XYZ Monster")]
-    XYZMonster,
-    #[serde(rename = "XYZ Pendulum Effect Monster")]
-    XYZPendulumEffectMonster,
-    #[serde(rename = "Skill Card")]
-    SkillCard,
-    #[serde(rename = "Token")]
-    Token,
-}
-
-#[derive(Debug, Deserialize, Clone, PartialEq)]
-pub enum Race {
-    // Monster Only
-    Aqua,
-    Beast,
-    #[serde(rename = "Beast-Warrior")]
-    BeastWarrior,
-    #[serde(rename = "Creator-God")]
-    CreatorGod,
-    Cyberse,
-    Dinosaur,
-    #[serde(rename = "Divine-Beast")]
-    DivineBeast,
-    Dragon,
-    Fairy,
-    Fiend,
-    Fish,
-    Insect,
-    Machine,
-    Plant,
-    Psychic,
-    Pyro,
-    Reptile,
-    Rock,
-    #[serde(rename = "Sea Serpent")]
-    SeaSerpent,
-    Spellcaster,
-    Thunder,
-    Warrior,
-    #[serde(rename = "Winged Beast")]
-    WingedBeast,
-    Wyrm,
-    Zombie,
-    // Spells only
-    Field,
-    Equip,
-    #[serde(rename = "Quick-Play")]
-    QuickPlay,
-    Ritual,
-    // Traps only
-    Counter,
-    // Spell and traps
-    Normal,
-    Continuous,
-}
-
-#[derive(Debug, Deserialize, Clone, PartialEq)]
-pub enum Attribute {
-    DARK,
-    EARTH,
-    FIRE, 
-    LIGHT, 
-    WATER,
-    WIND,
-    DIVINE,
 }
 
 impl crate::Client {
